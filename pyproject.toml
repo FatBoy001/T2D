@@ -1,0 +1,23 @@
+[project]
+name = "t2d"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "crystalbleu>=0.2",
+    "huggingface-hub>=2.7.0",
+    "nltk>=3.10.4",
+    "pillow>=12.3.0",
+    "pyarrow>=25.0.1",
+    "torch>=2.14.1",
+    "torchvision>=0.29.2",
+    "transformers>=5.20.2",
+]
+
+[project.scripts]
+t2d = "t2d:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"

@@ -1,0 +1,8 @@
+crystalbleu
+huggingface-hub
+nltk
+pillow
+pyarrow
+torch
+torchvision
+transformers
