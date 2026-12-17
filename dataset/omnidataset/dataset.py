@@ -1,5 +1,3 @@
-"""Download Mermaid text-to-code data and export it as offline HTML."""
-
 import argparse
 from pathlib import Path
 
