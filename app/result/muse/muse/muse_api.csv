@@ -1,0 +1,95 @@
+﻿index,model_output
+d5aece7ea5da5c25f4c96a2995958c4b,"```mermaid
+flowchart TD
+    A([Start]) --> B[Ask individual for ID number and email address they wish to use]
+    B --> C[Use accountInquiry function to check if account exists]
+    C --> D{Account exists?}
+    D -- No --> E[Inform user they must register for one]
+    E --> F[Register for email account]
+    F --> G[Log in and use mailbox to send emails]
+    G --> Z([End])
+    D -- Yes --> H[Gather information about message: sender and time email was sent]
+    H --> I[Use inquireMail function to find specific email]
+    I --> J{Email found?}
+    J -- No --> K[Ask user to provide information again]
+    K --> L{Able to provide necessary details?}
+    L -- No --> M[Inform user email could not be located]
+    M --> Z
+    L -- Yes --> N[Inquire if user wishes to reply immediately or later]
+    J -- Yes --> N
+    N --> O{Reply immediately or later?}
+    O -- Immediately --> P[Assist in sending reply right away]
+    P --> Z
+    O -- Later --> Q[Advise user to contact administrator whenever ready to respond]
+    Q --> Z
+```"
+ef67aa8250e6dc14973feba003ee5811,"```mermaid
+flowchart TD
+    S([Start: Sending an email])
+    A[Request ID number and desired email address]
+    B[Query account via accountInquiry]
+    C{Account exists?}
+    D[Instruct user to register for an email account]
+    E[Verify recipient email availability via emailFeasibility]
+    F{Recipient email available?}
+    G[Inform user of incorrect account details]
+    H{Provide correct address again or end interaction?}
+    I[Remind user to review email subject and outline]
+    J{Send email now or later?}
+    K[Send email and notify user of dispatch]
+    L{Save email content in draft box?}
+    M[Store edited information in draft box]
+    N[Bid farewell]
+    Z([End])
+
+    S --> A
+    A --> B
+    B --> C
+    C -- No --> D
+    D --> Z
+    C -- Yes --> E
+    E --> F
+    F -- No --> G
+    G --> H
+    H -- Provide correct address again --> E
+    H -- End interaction --> Z
+    F -- Yes --> I
+    I --> J
+    J -- Now --> K
+    K --> Z
+    J -- Later --> L
+    L -- Yes --> M
+    M --> Z
+    L -- No --> N
+    N --> Z
+```"
+55cdea43766e7ef79332b93cf7c1605a,"```mermaid
+flowchart TD
+    A([Customer reports a gas outage])
+    B[System confirms user's account information by calling function to check user's gas charges]
+    C{Information matches records?}
+    D[User re-enters details]
+    E[Check if user's account balance is sufficient]
+    F{Balance sufficient?}
+    G([Inform user gas outage is due to lack of payment, urge to settle bill promptly])
+    H[Check for announcements that might explain gas outage]
+    I{Announcement exists?}
+    J([Inform user about announcement, advise to cope using non-gas dependent appliances])
+    K{Gas available in surrounding area?}
+    L([Possible equipment malfunction, advise user to seek repairs])
+    M([Larger issue such as maintenance work or problem with main meter, advise user to contact property management])
+
+    A --> B
+    B --> C
+    C -- No --> D
+    D --> B
+    C -- Yes --> E
+    E --> F
+    F -- No --> G
+    F -- Yes --> H
+    H --> I
+    I -- Yes --> J
+    I -- No --> K
+    K -- Yes --> L
+    K -- No --> M
+```"

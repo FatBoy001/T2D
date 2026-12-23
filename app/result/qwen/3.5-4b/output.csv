@@ -1,0 +1,447 @@
+﻿index,model_output
+d5aece7ea5da5c25f4c96a2995958c4b,"```mermaid
+flowchart TD
+    Start[Administrator starts replying process] --> CheckAccount{Determine if person has email account}
+    CheckAccount -->|Ask ID & Email| AskID[Ask for ID number and email address]
+    AskID --> AccountInquiry[accountInquiry function]
+    AccountInquiry --> Exists{Account Exists?}
+    
+    Exists -->|No| InformRegister[Inform user must register]
+    InformRegister --> Register[Register]
+    Register --> Login[Log in]
+    Login --> UseMailbox[Use mailbox to send emails]
+    
+    Exists -->|Yes| GatherInfo[Gather message info: sender & time]
+    GatherInfo --> MailInquiry[inquireMail function]
+    MailInquiry --> Found{Email Found?}
+    
+    Found -->|Yes| AskTiming[Inquire if reply immediately or later]
+    Found -->|No| AskAgain[Ask user to provide info again]
+    AskAgain --> AbleToProvide{Able to provide details?}
+    
+    AbleToProvide -->|No| NotLocated[Email could not be located]
+    AbleToProvide -->|Yes| AskTiming
+    
+    AskTiming -->|Immediate| AssistSend[Assist in sending reply right away]
+    AskTiming -->|Later| AdviseLater[Advise user to contact when ready]
+```"
+55cdea43766e7ef79332b93cf7c1605a,"```mermaid
+graph TD
+    Start[Customer reports gas outage] --> CheckInfo[System confirms account info<br/>(check gas charges)]
+    CheckInfo --> Match{Info matches records?}
+    Match -- No --> Retry[Ask to re-enter details]
+    Retry --> CheckInfo
+    Match -- Yes --> CheckBalance{Account balance sufficient?}
+    CheckBalance -- No --> Insufficient[Inform: Outage due to lack of payment<br/>Urge to settle bill promptly]
+    CheckBalance -- Yes --> CheckAnnouncement{Check for announcements?}
+    CheckAnnouncement -- Yes --> Announcement[Inform about announcement<br/>Advise on coping non-gas appliances]
+    CheckAnnouncement -- No --> CheckArea{Gas available in surrounding area?}
+    CheckArea -- Yes --> Equipment[Suggest possible equipment malfunction<br/>Advise to seek repairs]
+    CheckArea -- No --> Maintenance[Indicate larger issue maintenance/main meter<br/>Advise to contact property management]
+```"
+baed9dded4e834fe6849da34855f7e09,"```mermaid
+graph TD
+    Start[Customer initiates return for laptop] --> CheckType{Return due to quality issue or seven-day no-reason policy?}
+    
+    %% Quality Issue Path
+    CheckType -- Quality Issue --> AskDetails[Ask about laptop model and specific issue]
+    AskDetails --> ConsultAPI[Consult API to provide solution]
+    ConsultAPI --> CheckResolved{Solution resolves the issue?}
+    CheckResolved -- Yes --> InformFuture[Inform customer can reach out for future problems]
+    CheckResolved -- No --> ShareContact[Share technician's contact for further assistance]
+    ShareContact --> CheckPersist{Issue still persists?}
+    CheckPersist -- Yes --> EvaluateReturn[Evaluate possibility of returning the product]
+    EvaluateReturn --> CheckConditions{Conditions for return met?}
+    CheckConditions -- No --> InformNoReturn[Inform customer return is not possible]
+    CheckConditions -- Yes --> BringToStore[Ask customer to bring well-packaged laptop to store]
+    
+    %% Seven-Day Path
+    CheckType -- Seven-Day Window --> CheckPackaging{Laptop well-packaged?}
+    CheckPackaging -- Yes --> SendBack[Direct customer to send laptop back to store]
+    CheckPackaging -- No --> InformNoProcess[Inform customer return cannot be processed]
+```"
+05591b7c89605c1d93552b20552ca475,"```mermaid
+flowchart TD
+    Start[Customer approaches store] --> Recommend[Recommend notebooks]
+    Recommend --> AskBrand{Inquire brand preference?}
+    AskBrand -- No Preference --> InformAdv[Inform advantages<br/>thin, lightweight, high performance]
+    InformAdv --> Willing{Willing to consider?}
+    Willing -- Yes --> FurtherRecs[Further recommendations]
+    FurtherRecs --> SelectNotebook[Select notebook]
+    Willing -- No --> Apologize[Apologize for inability to find suitable notebook]
+    Apologize --> End[Process Concluded]
+    
+    AskBrand -- Has Preference --> SpecificRec[Recommend specific notebook]
+    SpecificRec --> Satisfied{Satisfied?}
+    Satisfied -- No --> AnotherRec[Another recommendation]
+    AnotherRec --> SelectNotebook
+    Satisfied -- Yes --> SelectNotebook
+    
+    SelectNotebook --> InquireSpecs[Inquire specs<br/>screen size, color, memory capacity]
+    InquireSpecs --> PriceQuote[Price quote]
+    PriceQuote --> BuyDecision{Decide to buy?}
+    
+    BuyDecision -- Yes --> SharedLink[Remind to make payment via shared link]
+    SharedLink --> CompletePurchase[Complete purchase]
+    CompletePurchase --> End
+    
+    BuyDecision -- No --> Think[Take time to think]
+    Think --> End
+```"
+383b1c122aae4ccd9a47c504aad4f56c,"```mermaid
+flowchart TD
+    A[Digital Invoicing Assistant] --> B{User Input}
+    B -->|Check Ticket| C[View Ticket via Call Action]
+    C --> D[Inform User: Ticket Details & Invoices]
+
+    B -->|Import via SMS| E[Validate Incoming Ticket]
+    E -->|Exists| F[Import Ticket to Package]
+    E -->|Does Not Exist| G[Inform Invalidity]
+    G --> H[Prompt Re-check]
+
+    B -->|Send to Email Address| I[Attempt to Send Invoice]
+    I -->|Success| J[Inform Success]
+    I -->|Failure| K[Inform Failure]
+    K --> L[Check Email Address]
+```"
+ebc1c498ad35f9c6847c75571d72d13b,"```mermaid
+flowchart TD
+    Start[The Digital Invoicing Assistant begins its process with the task of invoice reimbursement] --> lookTicket[view the user's tickets through a method called lookTicket]
+    lookTicket --> SuccessCheck{If the operation is successful and the user's information is correct}
+    SuccessCheck -->|Yes| NoTicketsCheck{In cases where there are no tickets to show}
+    SuccessCheck -->|No| End[Process ends]
+    NoTicketsCheck -->|Yes| InformCollect[user is informed that they can first collect tickets, suggesting other methods for obtaining invoices might also be applicable]
+    NoTicketsCheck -->|No| PresentContent[presents the ticket content to the user, asking whether there are any invoices they wish to reimburse]
+    PresentContent --> AskInvoices[asking whether there are any invoices they wish to reimburse]
+    AskInvoices --> NotAll{If not all invoices are to be reimbursed}
+    NotAll -->|Yes| ExplainReasons[explains that certain invoices cannot be reimbursed due to reasons such as the expiration of the reimbursement period or previous reimbursements]
+    AskInvoices -->|All| AllSelected{If all invoices are selected for reimbursement}
+    AllSelected -->|Yes| trimTicket[the assistant employs trimTicket to provide the user with a reimbursement link]
+    trimTicket --> ProvideLink[provide the user with a reimbursement link]
+    ProvideLink --> AskReview{the assistant inquires if the user would like to submit this link for review}
+    AskReview -->|No| Farewell[the process concludes with a farewell]
+    AskReview -->|Yes| AskModeration{the assistant inquires whether to send the information to the last section for moderation}
+    AskModeration --> UtilizeReimburse[completing its workflow based on the user's response to utilize the reimburse function for the final moderation step]
+```"
+5f29cc692a484edef99fd1820bf3c0f5,"```mermaid
+flowchart TD
+    Start[Initiating the meeting setup] --> Inquiry[System inquires about meeting details]
+    Inquiry --> Feasibility{Check feasibility of the scheduled meeting}
+    Feasibility -- Feasible --> Notify[User notified that it can proceed]
+    Notify --> TextMsg[Text message is sent for contact purposes]
+    TextMsg --> LinkCheck{System asks if the user needs a link to the meeting}
+    LinkCheck -- Yes --> LinkYes[System provides link]
+    LinkCheck -- No --> LinkNo[If a meeting link is not required, the system still provides an entry link]
+    LinkNo --> ReminderCheck{System asks if the user requires a reminder}
+    ReminderCheck -- Yes --> ReminderReq[User provides a contact time in minutes]
+    ReminderReq --> ReminderAssure[Assured they will receive a reminder]
+    ReminderCheck -- No --> NoReminder[Proceed without reminder]
+    Feasibility -- Not Feasible --> InformReasons[User is informed about the reasons and the individuals who cannot attend]
+    InformReasons --> Choice{System offers the user a choice to either adjust the meeting details to accommodate everyone or to proceed with scheduling the meeting forcibly}
+    Choice -- Adjust details --> End[Process Complete]
+    Choice -- Schedule forcibly --> End
+```"
+d0fbb3fa9de3768b1bcbf56527b457a7,"```mermaid
+graph TD
+    Start[Customer applies for substitute driver] --> Inquire[Service inquires about needs time and locations]
+    Inquire --> API[Service calls API to check availability]
+    API --> CheckVehicle{Is a suitable vehicle available?}
+    
+    CheckVehicle -- No --> InformNo[Inform customer]
+    InformNo --> AskAnother[Ask if wish to make another selection]
+    AskAnother --> ChooseAnother{Choose another?}
+    ChooseAnother -- No --> Apologize[Apologize for inconvenience]
+    ChooseAnother -- Yes --> MakeAnother[Make Another Selection]
+    MakeAnother --> CheckVehicle
+    
+    CheckVehicle -- Yes --> InformVehicle[Inform about available vehicle model]
+    InformVehicle --> AskConfirm[Ask for confirmation]
+    AskConfirm --> Confirm{Customer confirms?}
+    
+    Confirm -- No --> AdviseNotConfirm[Advise to consider options carefully]
+    Confirm -- Yes --> OrderPlaced[Order is placed]
+    OrderPlaced --> SuccessDetermined[Success of order is determined]
+    
+    SuccessDetermined --> OrderSuccess{Order successful?}
+    OrderSuccess -- Yes --> InviteReview[Invite customer to leave review]
+    InviteReview --> Feedback{Feedback?}
+    Feedback -- Positive --> Gratitude[Gratitude for choosing service]
+    Feedback -- Dissatisfaction --> Commit[Commit to improvements]
+    
+    OrderSuccess -- No --> InformFailure[Inform reasons for order failure]
+```"
+ae4ec48bee87943d0a5a3b44f996d956,"```mermaid
+graph TD
+    Start[Customer wants to change reservation] --> AskDetails[Rep asks for ID and booked time]
+    AskDetails --> Search[Search reservation in system]
+    Search --> Found{Reservation Found?}
+    Found -- Not Found --> InformNotFound[Inform reservation not found]
+    InformNotFound --> AskSearchAgain[Ask if want to search again]
+    AskSearchAgain -- Yes --> AskDetails
+    AskSearchAgain -- No --> Goodbye[Goodbye]
+    Found -- Found --> AskChange[Ask if wish to proceed with change]
+    AskChange -- No --> Goodbye
+    AskChange -- Yes --> AskLocations[Ask for new pickup and drop-off locations]
+    AskLocations --> AttemptUpdate[Attempt to update booking]
+    AttemptUpdate --> Success{Update Success?}
+    Success -- Success --> InformChange[Inform customer of change]
+    InformChange --> Goodbye
+    Success -- Failure --> InformReason[Communicate reason for failure]
+    InformReason --> AskRetry[Ask if want to attempt change again]
+    AskRetry -- Yes --> AttemptUpdate
+    AskRetry -- No --> Goodbye
+```"
+f5929a67b228027cd79a443002f6c434,"```mermaid
+flowchart TD
+    Start[Attempt to book restaurant] --> Ask[Ask user for details: Name, People, Time]
+    Ask --> Check{Check availability}
+    Check -- Possible --> Notify[Notify availability]
+    Notify --> Collect[Collect details: Contact, Requests]
+    Collect --> Attempt[Attempt to make reservation]
+    Attempt -- Successful --> Confirm[Inform booking details]
+    Confirm --> Warning[Emphasize cancellation policy: 20 mins]
+    Attempt -- Failed/Unavailable --> Options{User Options}
+    Check -- Not Possible --> Options
+    Options --> NoRes{No resolution/Closed}
+    NoRes --> NewInfo[Submit new information]
+    NewInfo --> Check
+    Com[Communication: Apologize/Thank] -.-> Start
+```"
+88dea42a19e9edc9254d9f3d81147998,"```mermaid
+flowchart TD
+    Start[Search for restaurant according to user's preferences] --> Decision1{No restaurants match criteria?}
+    Decision1 -- Yes --> Notify[Notify user]
+    Notify --> AskModify[Ask if wish to modify search parameters]
+    AskModify -- Yes --> Loop[Search for restaurant]
+    Loop --> Start
+    AskModify -- No --> End1[Apologize - Interaction concludes]
+    Decision1 -- No --> Inform[Inform user]
+    Inform --> PresentOptions[Present list of options with details]
+    PresentOptions --> Decision2{Dissatisfied with options?}
+    Decision2 -- Yes --> InformMore[Inform additional recommendations available]
+    InformMore --> AskMore[Ask if want to see more options]
+    AskMore -- Yes --> Loop
+    AskMore -- No --> End2[Apologize - Process ends]
+    Decision2 -- No --> ProvideLocation[Provide chosen restaurant's location]
+    ProvideLocation --> EncourageVisit[Encourage to visit]
+    EncourageVisit --> End3[End]
+```"
+74d0c94de156081bd084a23a6ba76ac8,"```mermaid
+graph TD
+    Start[Take a reservation for the moving service] --> CityCheck{Is the move within the same city?}
+    
+    %% Branch: Yes (Same City)
+    CityCheck -- Yes --> AskInfo[Ask customer to provide moving information including origin and destination]
+    AskInfo --> VerifyFee[Verify moving fee]
+    VerifyFee --> InformFee[Inform customer of the fee]
+    InformFee --> FeeCheck{Is the fee acceptable?}
+    
+    FeeCheck -- Yes --> TimeInquiry[Inquire if the desired moving time is acceptable]
+    FeeCheck -- No --> EndFee[Process Terminated]
+    
+    TimeInquiry --> TimeCheck{Is the moving time feasible?}
+    TimeCheck -- Yes --> Schedule[Informed that the moving service will be scheduled for that time]
+    TimeCheck -- No --> ChooseTime[Ask customer to choose another time due to the initial choice being outside working hours]
+    
+    %% Branch: No (Not Same City)
+    CityCheck -- No --> InformCity[Inform customer that only same-city moves are provided]
+    InformCity --> ChangeCheck{Do they need to change their request to fit this service?}
+    
+    ChangeCheck -- Yes --> TimeInquiry2[Inquire if the desired moving time is acceptable]
+    ChangeCheck -- No --> Goodbye[Interaction ends with saying goodbye]
+    
+    %% Merge Time Inquiry Logic
+    TimeInquiry --> TimeCheck
+    TimeInquiry2 --> TimeCheck
+```"
+687179bc00f48b8ba83077ef1fca7f99,"```mermaid
+graph TD
+    Start[Digital Assistant Begins] --> Ask[Ask for Employee Name and Work Number]
+    Ask --> Verify[getEmployeeStatus(employee_name, employee_num)]
+    Verify --> CheckIdentity{Identity Matches?}
+    CheckIdentity -- No --> Apology[User Receives Apology]
+    CheckIdentity -- Yes --> InformOutcome[Inform User of Print Request Outcome & Next Steps]
+    InformOutcome --> FetchResult[getPrintingResults]
+    FetchResult --> CheckPrint{Print Application Successful?}
+    CheckPrint -- No --> NotifyFail[Notify User of Failure Reason]
+    NotifyFail --> Advise[Advise Contact Printing In-Charge & Reapply]
+    CheckPrint -- Yes --> Options{Pickup or Delivery?}
+    Options -- Pick Up --> PickupInfo[Inform Location & Pickup Number]
+    Options -- Delivery --> AskWorkstation[Ask for Workstation Location]
+    AskWorkstation --> DeliveryCondition[Condition: Not delivered if no one present]
+```"
+86c1122bd1e55de7423783c263c7b363,"```mermaid
+flowchart TD
+    Start([Start: Document Printing Process]) --> Verify[Verify Identity: getEmployeeStatus]
+    Verify --> CheckIdentity{Identity Matches?}
+    CheckIdentity -- No --> Apology[Apology: Incorrect Identity]
+    Apology --> End([End])
+    CheckIdentity -- Yes --> GetResults[Get Print Results: getPrintResults]
+    GetResults --> CheckApp{Application Successful?}
+    CheckApp -- No --> InformReasons[Inform Reasons: Specs/File Size]
+    InformReasons --> ContactManager[Contact Manager]
+    ContactManager --> End
+    CheckApp -- Yes --> ConfirmPages[Confirm Page Count]
+    ConfirmPages --> AskMethod[Choose Delivery Method]
+    AskMethod --> Pickup[Personal Pickup]
+    AskMethod --> Delivery[Delivery]
+    Pickup --> ProvideInfo[Provide Location & Pick-up Number]
+    ProvideInfo --> End
+    Delivery --> CollectLoc[Collect Workstation Location]
+    CollectLoc --> CheckWorkstation{No one at workstation?}
+    CheckWorkstation -- Yes --> NoDeliver[Document Not Delivered]
+    NoDeliver --> End
+    CheckWorkstation -- No --> AwaitDesk[Await Delivery at Desk]
+    AwaitDesk --> End
+```"
+68dbd596be79ff8d2d1f8fceb5a86dc1,"```mermaid
+graph TD
+    A[Digital Assistant initiates conversation regarding file location] --> B{Has user uploaded required documents?}
+    B -- No --> C[Instruct user to upload & inform team after obtaining file ID]
+    B -- Yes --> D[Confirm number of copies & specific requirements]
+    C --> D
+    D --> E[Schedule printing job based on specifications]
+    E --> F{Is operation successful?}
+    F -- Success --> G[Inform user documents will be reviewed before printing]
+    F -- Issue --> H[Advise user to check documents & re-upload after adjustments]
+    G --> I[Process ensures documents are properly vetted and prepared]
+    H --> I
+    style A fill:#f9f,stroke:#333,stroke-width:2px
+    style B fill:#ff9,stroke:#333,stroke-width:2px
+    style F fill:#ff9,stroke:#333,stroke-width:2px
+    style I fill:#9f9,stroke:#333,stroke-width:2px
+```"
+6b4e865c5783663951b267a30f14606b,"```mermaid
+graph TD
+    Start[User reaches out to apartment manager] --> CheckFlat{Has person already found a flat?}
+    CheckFlat -- No --> Search[Prompt to search for an apartment] --> Schedule[Schedule a viewing]
+    CheckFlat -- Yes --> VerifyRoom[Verify room information by calling function]
+    VerifyRoom --> CheckCode{Is room code valid and not empty?}
+    CheckCode -- No/Empty/Not Desired --> Redirect[Redirect back to search and schedule viewing for another apartment]
+    CheckCode -- Yes --> CheckTimes[Confirm available viewing times by calling function]
+    CheckTimes --> CheckAvail{Are viewing times available?}
+    CheckAvail -- No --> AskOptions[Ask to reschedule, consider other apartments, or wait]
+    AskOptions -- Wait --> WaitAdvise[Advise to call upon arrival]
+    CheckAvail -- Yes --> AskDetails[Ask for convenient time and phone number]
+    AskDetails --> ScheduleView[Schedule viewing]
+    ScheduleView --> Arrive[Arrive at community gate on time, salesman waiting]
+    Arrive -.-> ContactSalesman[Contact salesman directly if necessary]
+```"
+9fb1cc1fa6dfed4438bbea7b51622701,"```mermaid
+graph TD
+    Start[Resident decides to make payment] --> AskPhone[Manager asks for phone number]
+    AskPhone --> IdentityCheck{identityChecks}
+    IdentityCheck -- Cannot confirm resident --> InformOutcome[Inform resident of outcome]
+    InformOutcome --> OfferRetry[Offer chance to provide phone number again]
+    OfferRetry -- Decide against providing --> EndConversation[Politely end conversation]
+    EndConversation --> ExclusiveStatement[Stating services exclusive to apartment residents]
+    OfferRetry -- Provide number again --> AskPhone
+    IdentityCheck -- Identity confirmed --> InquireTiming[Inquire payment timing]
+    InquireTiming -- Pay immediately --> PayAccount[Pay via Gulfstream Apartments' public account]
+    PayAccount --> VerifyPayment{paymentFees}
+    VerifyPayment -- Not made in full --> NotifyRemaining[Notify resident of remaining amount]
+    NotifyRemaining --> EncouragePrompt[Encourage prompt payment]
+    VerifyPayment -- Payment complete --> Acknowledge[Acknowledge full payment]
+    Acknowledge --> SayGoodbye[Say goodbye]
+    InquireTiming -- Pay later --> AdviseLater[Advise to pay as soon as possible]
+```"
+f35750476123b4508a927b2c1dcc40b5,"```mermaid
+flowchart TD
+    Start[Customer contacts customer service] --> AskOrder[Representative asks for order number]
+    AskOrder --> Search{Order found?}
+    Search -- No --> InformIncorrect[Inform possibility of incorrect order number]
+    InformIncorrect --> AskAgain[Ask to provide order number again]
+    AskAgain --> Search
+    Search -- Yes --> NotifyFound[Notify successful finding of order information including details such as order info table and delivery status]
+    NotifyFound --> CheckDelivery{Item delivered?}
+    CheckDelivery -- No --> ChooseAction[Customer chooses: Urge logistics for faster delivery or inquire about current location]
+    CheckDelivery -- Yes --> AskReceived[Ask if received]
+    AskReceived -- No --> SuggestCainiao[Suggest check at nearby Cainiao Station]
+    AskReceived -- Yes --> QuerySatisfaction[Query customer satisfaction]
+    QuerySatisfaction -- Unsatisfied --> AssureService[Assure better service in future]
+    QuerySatisfaction -- Satisfied --> ThankFeedback[Thank for positive feedback]
+```"
+9cd68d8de12c9ab190665469e24f4970,"```mermaid
+flowchart TD
+    Start[User starts making appointment] --> Inquiry[System inquires Doctor, Time, Availability]
+    Inquiry --> Unaware{Unaware of doctor's availability?}
+    Inquiry --> Preferred{Preferred Doctor?}
+    Unaware -- Yes --> Judge[JudgeDoctorSTime]
+    Judge --> CheckSchedule[Check schedule at desired time]
+    CheckSchedule --> Confirm[Confirm availability based on data]
+    Confirm --> AvailCheck{Doctor Available?}
+    Unaware -- No --> AvailCheck
+    Preferred -- No --> FindDoc[findDoctor]
+    FindDoc --> ProvideInfo[Provide info about available doctors]
+    Preferred -- Yes --> AvailCheck
+    AvailCheck -- Yes --> Notify[Notify user]
+    Notify --> Ask{Proceed booking or look for another?}
+    Ask -- Proceed --> AllInfo{All necessary info known?}
+    AllInfo -- Yes --> Register[appointmentRegister]
+    Ask -- Another --> FindDoc
+    AvailCheck -- No --> ChooseDiff[Instruct choose different doctor]
+    Register --> SuccessCheck{Successful?}
+    SuccessCheck -- Yes --> Advise[Advise arrive 15 mins early to pay fee]
+    SuccessCheck -- No --> Explain[Explain reasons for failure]
+```"
+b60820d90666c8c82fe4ce55085d04b8,"```mermaid
+graph TD
+    Start[Digital Doctor Process] --> Step1[Inquire about diagnosis & gather user info]
+    Step1 --> CheckDiagnosis{Has diagnosis been made?}
+    CheckDiagnosis -- No --> NoDiagnosis[Inform to wait / Contact doctor]
+    CheckDiagnosis -- Yes --> NotifyUser[Notify user]
+    NotifyUser --> CheckTreatment{Treatment needed?}
+    CheckTreatment -- Medication --> MedSteps[Provide details / Purchase via bound account / Pay at hospital]
+    CheckTreatment -- Hospitalization --> HospSteps[Visit department front desk]
+    CheckTreatment -- No Treatment --> NoTreatSteps[Reassure / Advise second opinion or consultation]
+```"
+5ae77dccb1832e404a6585078a16f46a,"```mermaid
+graph TD
+    Start[Digital Teller Service] --> Ask[Ask for ID and Account Details]
+    Ask --> AccountCheck{Account Confirmed?}
+    AccountCheck -- Yes --> Inform[Inform Bank Balance]
+    Inform --> Inquire[Inquire about Last 5 Transactions]
+    Inquire --> DetailsCheck{Provide Details upon Request?}
+    DetailsCheck -- Yes --> ProvideDetails[Provide Details]
+    DetailsCheck -- No --> NoQuestions{No Further Questions?}
+    NoQuestions -- Yes --> AdditionalCheck{Check Additional Services Needed?}
+    AdditionalCheck -- Yes --> ServiceChoice{New Bank Card or Transfer Account?}
+    ServiceChoice -- New Bank Card --> Login[Login to Mobile Banking App]
+    Login --> Form[Fill Out Application Form]
+    Form --> Submit[Submit for Processing]
+    Submit --> SuccessCheck{Application Success?}
+    SuccessCheck -- Yes --> MailCard[Inform Card Mailed]
+    SuccessCheck -- No --> VerifyInfo[Verify Information and Try Again]
+    ServiceChoice -- Transfer Account --> ChangePass[Change Password via Mobile App]
+    AdditionalCheck -- No --> End[End]
+    AccountCheck -- No --> ReEnter[Re-enter Information or End Session]
+```"
+3716fac43c136f4b29aadedb76fa67bf,"```mermaid
+flowchart TD
+    A[Determine withdrawal amount] --> B{Amount <= 20,000 RMB?}
+    B -- Yes --> C[Withdraw from ATM]
+    B -- No --> D[Appointment required]
+    C --> E[Find ATM location via map software or customer service]
+    C --> F[ATM constraints: Max 5,000 RMB per transaction, Daily limit 4 transactions]
+    C --> G[Available at every outlet, any time, if money available]
+    D --> H[Identity verified]
+    H --> I[Inform bank of intention to withdraw large amount]
+    I --> J{Intention approved?}
+    J -- Yes --> K[Confirm details of reservation]
+    K --> L[Withdraw reserved amount on specified day with bank and ID card]
+    J -- No --> M[Notification explaining reasons for failure]
+    M --> N[Advise to visit bank outlet for further assistance]
+```"
+060dcea067a77e54eb6de88161b30aca,"```mermaid
+graph TD
+    A[User initiates currency exchange] --> B{User prefers to learn rate?}
+    B -- Yes --> C[Call acquisitionRate]
+    C --> D[Inform user of current exchange rate from exchange_rate_table]
+    B -- No --> E[Execute exchangeMoney]
+    E --> F{Check exchange_result}
+    F -- Success --> G[Advise user to verify receipt of exchanged currency in their account]
+    F -- Failure --> H{Determine reason for failure}
+    H -- No remaining exchange times --> I[Inform: Annual limit for Express Redemption times exhausted, visit People's Bank of China counter]
+    H -- Exceeding foreign exchange limit --> J[Advise: Exceeded foreign exchange control limit, must apply at bank's counter]
+    H -- Insufficient account balance --> K[Notify: Account balance is insufficient for the transaction]
+```"

@@ -1,0 +1,844 @@
+﻿index,model_output
+d5aece7ea5da5c25f4c96a2995958c4b,"```mermaid
+flowchart TD
+    A[Start: Reply to an email] --> B[Ask for ID number and desired email address]
+    B --> C[Use accountInquiry function to check if account exists]
+    C --> D{Account exists?}
+    D -- No --> E[Inform user they must register for an email account]
+    E --> F[User registers, logs in, and uses mailbox to send emails]
+    D -- Yes --> G[Gather information about the message: sender and time sent]
+    G --> H[Use inquireMail function to find the specific email]
+    H --> I{Email found?}
+    I -- No --> J[Ask user to provide information again]
+    J --> K{User able to provide information?}
+    K -- No --> L[Inform user the email could not be located]
+    K -- Yes --> M[Email found]
+    I -- Yes --> M
+    M --> N[Ask if user wishes to reply immediately or later]
+    N --> O{Reply immediately?}
+    O -- Yes --> P[Assist in sending the reply right away]
+    O -- No --> Q[Advise user to contact administrator whenever ready to respond]
+```"
+ef67aa8250e6dc14973feba003ee5811,"```mermaid
+flowchart TD
+    A([Start: Send Email]) --> B[Confirm if user possesses an email account<br/>Request ID number and desired email address]
+    B --> C[Query account through accountInquiry]
+    C --> D{Account exists?}
+    D -- No --> E[Instruct user to register for an email account to proceed] --> Z([End])
+    D -- Yes --> F[Verify availability of recipient's email via emailFeasibility]
+    F --> G{Recipient's email available?}
+    G -- No --> H[Inform user of incorrect account details]
+    H --> I{Provide correct address again?}
+    I -- Yes --> F
+    I -- No --> Z
+    G -- Yes --> J[Decide whether to send email immediately or later<br/>Reminder: Review email's subject and outline]
+    J -- Send now --> K[Send email and notify user of dispatch] --> Z
+    J -- Send later --> L{Save email content in draft box?}
+    L -- Yes --> M[Store edited information in draft box] --> Z
+    L -- No --> N[Bid farewell] --> Z
+```"
+55cdea43766e7ef79332b93cf7c1605a,"```mermaid
+flowchart TD
+    A[Customer reports a gas outage] --> B[System confirms account information by calling function to check user's gas charges]
+    B --> C{Information matches records?}
+    C -- No --> D[User re-enters details] --> B
+    C -- Yes --> E{Account balance sufficient?}
+    E -- No --> F[Inform user outage is due to lack of payment and urge to settle bill promptly]
+    E -- Yes --> G{Announcement explaining outage?}
+    G -- Yes --> H[Inform user about announcement and advise coping, e.g. using non-gas dependent appliances]
+    G -- No --> I{Gas available in surrounding area?}
+    I -- Yes --> J[Suggest possible equipment malfunction and advise user to seek repairs]
+    I -- No --> K[Indicate larger issue such as maintenance work or problem with main meter and advise user to contact property management]
+```"
+ac6195e7995f1f53cfa1b159cdb32fbd,"```mermaid
+flowchart TD
+    A[Initiation of Gas Maintenance] --> B[Determine Maintenance Location]
+    B --> C{Is Maintenance Area Within Homeowner's Meter?}
+
+    C -->|Yes| D[Explain Zone Can Be Self-Maintained:<br/>By Themselves, Via Third-Party Services,<br/>or By Requesting Company's Maintenance Services]
+    D --> E{User's Choice}
+
+    E -->|Company's Services| F[Use ContactMaster to Arrange Technician's Visit]
+    F --> G[Provide User With Necessary Details]
+
+    E -->|Third-Party Service| H[Inform User They Need to Arrange Independently]
+    H --> I[Company Will Conduct Inspection Afterwards]
+    I --> J{Available Seven Days Later for Inspection?}
+    J -->|Yes| K[Inspection Scheduled Seven Days Later]
+    J -->|No| L[Collect Information on Preferred Day for Visit]
+
+    E -->|By Themselves| M[Self-Maintenance]
+
+    C -->|No - Outside and Including Homeowner's Meter| N[Established as Company's Responsibility]
+    N --> F
+```"
+9ceb40989403876cc1884d3f3fddd84c,"```mermaid
+flowchart TD
+    A[User wants to interact with digital employee] --> B{Intention?}
+    
+    B -->|Inquire about gas fees| C[Call function to look up meter and determine cost]
+    C --> D{Inquiry successful?}
+    D -->|No| E[Prompt user to re-enter information]
+    E --> C
+    D -->|Yes| F[Provide remaining balance and ask if detailed expense list is needed]
+    F --> G{User requests detailed list?}
+    G -->|Yes| H[Ask for specific months of interest]
+    H --> I[Furnish expense details]
+    G -->|No| J[Thank user and end call]
+    
+    B -->|Make bill payment| K[Request user information to retrieve payment link]
+    K --> L{Payment link acquired?}
+    L -->|No| E
+    L -->|Yes| M[Provide payment link and ask if payment is completed]
+    M --> N{Payment confirmed?}
+    N -->|Yes| O[Suggest checking if gas balance has been updated]
+    N -->|No| P[Advise user to complete payment within ten minutes]
+```"
+21ff780837bd28e0d88db34d5d27c970,"```mermaid
+flowchart TD
+    A[Need to change a ride] --> B[Check if changes can be accommodated]
+    B --> C[Ask for details: number of people, boarding time, and location]
+    C --> D[Look for an available transfer vehicle]
+    D --> E{Vehicle found that meets new requirements?}
+    E -- Yes --> F[Inform user about available options and ask if they would like to select one]
+    F --> G{User selects an option?}
+    G -- Yes --> H[Notify user reservation is successful]
+    H --> I[Collect phone number for call notification when car is about to arrive]
+    G -- No --> J{User would like to adjust requirements for the search?}
+    J -- Yes --> C
+    E -- No --> K[Invite user to resubmit details: number of people, boarding time, and location]
+    J -- No --> K
+    K --> L{User resubmits information?}
+    L -- Yes --> B
+    L -- No --> M[Apologize for inconvenience due to limited availability of cars and difficulty securing a ride]
+    M --> N[Suggest user try again after half an hour and thank them for using the service]
+```"
+ee8e11edeb79fb5c4e1ebd28df9e9bd4,"```mermaid
+flowchart TD
+    A([Start: User books a ride]) --> B[System inquires about user's name, drop-off destination, and ride time]
+    B --> C[Search for available rides]
+    C --> D{Rides found?}
+    D -- No --> E[Invite user to provide details again]
+    E --> F{User re-enters information?}
+    F -- No --> G[Apologize and say goodbye]
+    G --> H([End])
+    F -- Yes --> B
+    D -- Yes --> I[Present available rides to user]
+    I --> J[User confirms selection from available vehicle types]
+    J --> K{User tries to change selection after confirming?}
+    K -- Yes --> L[Caution: selections are final<br/>Ask user to think carefully before making a decision]
+    L --> J
+    K -- No --> M[Booking is made]
+    M --> N[Ask user to rate service:<br/>Excellent, Good, Fair, or Very Poor]
+    N --> O{Rating provided?}
+    O -- Excellent --> P[Express gratitude and promise to maintain high service standards]
+    P --> H
+    O -- Good / Fair / Very Poor --> Q[Thank user and promise improvements]
+    Q --> H
+    O -- No review --> R[Apologize and say goodbye]
+    R --> H
+```"
+baed9dded4e834fe6849da34855f7e09,"```mermaid
+flowchart TD
+    A[Customer initiates a return for a laptop] --> B{Is the return due to a quality issue or within the seven-day no-reason return policy?}
+    
+    B -->|Quality issue| C[Ask customer about laptop model and specific issue]
+    C --> D[Consult API to provide a solution]
+    D --> E{Does the solution resolve the issue?}
+    E -->|Yes| F[Inform customer they can reach out for future problems]
+    E -->|No| G[Share technician's contact for further assistance]
+    G --> H{Does the issue still persist?}
+    H -->|Yes| I[Evaluate possibility of returning the product]
+    I --> J{Are conditions for return met?}
+    J -->|No| K[Inform customer that a return is not possible]
+    J -->|Yes| L[Ask customer to bring well-packaged laptop to the store for a return]
+    
+    B -->|Within seven-day no-reason return policy| M{Is the laptop well-packaged?}
+    M -->|Yes| N[Direct customer to send laptop back to the store for processing the return]
+    M -->|No| O[Inform customer that the return cannot be processed]
+```"
+05591b7c89605c1d93552b20552ca475,"```mermaid
+flowchart TD
+    A[Customer approaches computer store for assistance] --> B[Recommend notebooks and inquire about brand preference: Honor, Xiaomi, or Asus]
+    B --> C{Customer has a brand preference?}
+    C -- No --> D[Inform about advantages: thin and lightweight design, ease of portability, and high performance]
+    D --> E{Customer willing to consider one of them?}
+    E -- No --> F[Apologize for inability to find a suitable notebook]
+    E -- Yes --> G[Make further recommendations]
+    C -- Yes --> H[Recommend a specific notebook from the preferred brand]
+    H --> I{Customer satisfied?}
+    I -- No --> H
+    I -- Yes --> J[Notebook selected]
+    G --> J
+    J --> K[Inquire about desired specifications: screen size, color, and memory capacity]
+    K --> L[Provide price quote]
+    L --> M{Customer decides to buy?}
+    M -- Yes --> N[Remind customer to make payment through a shared link and assist in completing the purchase]
+    M -- No --> O[Tell customer to take their time to think about it]
+    F --> P[End customer service process]
+    N --> P
+    O --> P
+```"
+383b1c122aae4ccd9a47c504aad4f56c,"```mermaid
+flowchart TD
+    A[Start: Digital Invoicing Assistant] --> B{User Input}
+    B -->|Check Ticket| C[View Ticket via Call Action]
+    C --> D[Inform User about Ticket Details<br/>including Specific Invoices Inquired About]
+    B -->|Import Ticket via SMS| E[Validate Incoming Ticket<br/>Check if Ticket Exists]
+    E -->|Exists| F[Import Ticket into User's Ticket Package]
+    E -->|Does Not Exist| G[Inform User about Invalidity of SMS Content<br/>Prompt User to Re-check]
+    B -->|Send Ticket to Email Address| H[Attempt to Send Invoice to Provided Email Address]
+    H --> I[Communicate Success or Failure to User]
+    I -->|Success| J[End]
+    I -->|Failure| K[User Checks Email Address]
+    D --> J
+    F --> J
+    G --> J
+    K --> J
+```"
+ebc1c498ad35f9c6847c75571d72d13b,"```mermaid
+flowchart TD
+    A[Start: Invoice Reimbursement] --> B[lookTicket: View User's Tickets]
+    B --> C{Operation Successful and User Information Correct?}
+    C -- No --> D[End]
+    C -- Yes --> E[Present Ticket Content to User]
+    E --> F{User Wishes to Reimburse Invoices?}
+    F --> G{All Invoices Selected?}
+    G -- No --> H[Explain Certain Invoices Cannot Be Reimbursed<br/>e.g., Expiration of Reimbursement Period or Previous Reimbursements]
+    H --> I[End]
+    G -- No Tickets to Show --> J[Inform User They Can First Collect Tickets<br/>Suggest Other Methods for Obtaining Invoices]
+    J --> I
+    G -- Yes --> K[trimTicket: Provide Reimbursement Link]
+    K --> L{User Wishes to Submit Link for Review?}
+    L -- No --> M[Farewell]
+    M --> I
+    L -- Yes --> N{Send Information to Last Section for Moderation?}
+    N --> O[Utilize reimburse Function for Final Moderation]
+    O --> I
+```"
+2aa196d0d502d13bbf1fd30de6a7486a,"```mermaid
+flowchart TD
+    A[Search for a hotel] --> B[Ask user for destination, dates, and preferences]
+    B --> C[Search for available hotels]
+    C --> D{Hotels found?}
+    D -- No --> E[Inform user no hotels match criteria]
+    E --> F{Search for a different hotel?}
+    F -- No --> G[Apologize for inability to find a suitable hotel]
+    G --> H[End]
+    F -- Yes --> B
+    D -- Yes --> I[Present list of available hotels]
+    I --> J{User satisfied with options?}
+    J -- Yes --> K[Ask user to rate the service]
+    K --> L{Rating}
+    L -- Good --> M[Thank user for a good review]
+    M --> H
+    L -- Fair or Poor --> N[Ask for reasons behind review]
+    N --> O[Assure improvements based on feedback]
+    O --> H
+    L -- No review / person_reason --> P[Thank user for using the service]
+    P --> H
+    J -- No --> Q[Offer recommendations for other hotels]
+    Q --> R{Interested in seeing more options?}
+    R -- No --> S[Thank you and goodbye]
+    S --> H
+    R -- Yes --> B
+```"
+b4b6e9bf9d45ee095f79716b33ac932e,"```mermaid
+flowchart TD
+    A[User wants to cancel a meeting] --> B[Check meeting status with inspectionMeeting]
+    B --> C{Has the meeting started?}
+    C -->|Yes, meeting is underway| D{Can the meeting be canceled?}
+    C -->|No, meeting has not started| E[Guide user to cancel via DingTalk app:<br/>Find meeting on homepage<br/>Enter meeting details<br/>Select delete option]
+    D -->|No| F{Reason for inability to cancel?}
+    D -->|Yes| G[Assistant prompts for confirmation<br/>Warning: action is irreversible]
+    F -->|Mobile phone issues| H[Advise user to switch to a computer for DingTalk use<br/>Mobile devices may have compatibility problems]
+    F -->|Network connection problems| I[Recommend switching networks or restarting network device<br/>Then try canceling again]
+    G --> J{User hesitates?}
+    J -->|Yes| K[Encourage user to think over their decision]
+    K --> G
+    J -->|No, user confirms| L{Is the user the meeting host?}
+    L -->|Yes| M[Host can cancel the meeting directly]
+    L -->|No| N[Suggest user ask the host for permission to end the meeting]
+```"
+5f29cc692a484edef99fd1820bf3c0f5,"```mermaid
+flowchart TD
+    A[Initiate meeting setup] --> B[System inquires about meeting details from user]
+    B --> C[Check feasibility of scheduled meeting]
+    C --> D{Meeting feasible?}
+    D -- Yes --> E[Notify user meeting can proceed]
+    E --> F[Send text message for contact purposes]
+    F --> G[Ask if user needs a meeting link and requires a reminder]
+    G --> H{Reminder requested?}
+    H -- Yes --> I[User provides contact time in minutes]
+    I --> J[Assure user they will receive a reminder before the meeting]
+    H -- No --> K[End]
+    J --> K
+    D -- No --> L[Inform user of reasons and individuals who cannot attend]
+    L --> M{User choice}
+    M -- Adjust meeting details to accommodate everyone --> B
+    M -- Proceed with scheduling meeting forcibly --> E
+    G --> N{Meeting link required?}
+    N -- No --> O[System still provides an entry link]
+    O --> K
+    N -- Yes --> K
+```"
+d0fbb3fa9de3768b1bcbf56527b457a7,"```mermaid
+flowchart TD
+    A[Customer applies for a substitute driver through customer service] --> B[Service inquires about needs: desired time, pickup and drop-off locations]
+    B --> C[Call API to check if a suitable vehicle is available]
+    C --> D{Suitable vehicle available?}
+    D -- No --> E[Inform customer and ask if they wish to make another selection]
+    E --> F{Customer chooses another selection?}
+    F -- No --> G[Service apologizes for inconvenience caused by unavailability]
+    F -- Yes --> B
+    D -- Yes --> H[Inform customer about available vehicle model and ask for confirmation]
+    H --> I{Customer confirms?}
+    I -- No --> J[Advise customer to consider their options carefully]
+    I -- Yes --> K[Place order]
+    K --> L{Order successful?}
+    L -- No --> M[Inform customer about reasons for order failure]
+    L -- Yes --> N[Invite customer to leave a review]
+    N --> O{Feedback}
+    O -- Positive --> P[Express gratitude for choosing the service]
+    O -- Dissatisfaction --> Q[Commit to make improvements and better meet customer's needs in the future]
+```"
+fa55419a7b18d0a0347f162dbbefa0e7,"```mermaid
+flowchart TD
+    A[Customer wants to cancel appointment] --> B[Ask for reservation information: ID number and appointment time]
+    B --> C[Look up reservation using getReservation query]
+    C --> D{Reservation found?}
+    D -- No --> E[Inform customer reservation information was not located]
+    E --> F{Customer wants to make a new appointment or try lookup again?}
+    F -- No --> G[Thank customer and bid farewell]
+    F -- Yes --> H[Proceed with selected action]
+    D -- Yes --> I[Ask if customer is sure they want to cancel]
+    I --> J{Customer sure?}
+    J -- No / Unsure --> K[Advise customer to think it over]
+    J -- Yes --> L[Attempt to cancel reservation through cancelReservation API]
+    L --> M{Cancellation successful?}
+    M -- Yes --> N[Inform customer cancellation was successful]
+    M -- No --> O[Provide reason for unsuccessful cancellation]
+```"
+ae4ec48bee87943d0a5a3b44f996d956,"```mermaid
+flowchart TD
+    A[Start] --> B[Ask customer for reservation details: ID number and booked time]
+    B --> C[Search for reservation in system]
+    C --> D{Reservation found?}
+    D -- No --> E[Inform customer reservation cannot be found]
+    E --> F[Ask if customer wants to search again]
+    F -- Yes --> B
+    F -- No --> G[Conclude conversation with goodbye]
+    D -- Yes --> H[Ask if customer wishes to proceed with changing booking details]
+    H -- Yes --> I[Ask for new pickup and drop-off locations]
+    I --> J[Attempt to update booking]
+    J --> K{Update successful?}
+    K -- Yes --> L[Inform customer of the change]
+    L --> G
+    K -- No --> M[Communicate reason for failure to customer]
+    M --> N[Ask if customer wants to attempt the change again]
+    N -- Yes --> I
+    N -- No --> G
+```"
+f5929a67b228027cd79a443002f6c434,"```mermaid
+flowchart TD
+    A[Ask user for restaurant name, number of people, and desired reservation time] --> B[Check restaurant availability]
+    B --> C{Reservation possible?}
+    C -- No --> D[Notify user restaurant is unavailable at desired time]
+    D --> E[Offer option to choose a different time]
+    E --> B
+    C -- Yes --> F[Notify user about availability]
+    F --> G[Collect contact information and special requests]
+    G --> H[Attempt to make reservation]
+    H --> I{Reservation successful?}
+    I -- Yes --> J[Inform user about booking details]
+    J --> K[Emphasize: failing to arrive within 20 minutes of reservation time will result in cancellation]
+    I -- No --> L[Notify user reservation attempt failed]
+    L --> M[Offer option to try again with corrected information]
+    M --> H
+    D --> N{No resolution found or restaurant is closed at desired time?}
+    M --> N
+    N -- Yes --> O[Invite user to submit new information and check again for availability]
+    O --> A
+    N -- No --> P[End]
+    K --> P
+```"
+88dea42a19e9edc9254d9f3d81147998,"```mermaid
+flowchart TD
+    A([Start]) --> B[Search for restaurant by location, cuisine, and dining time]
+    B --> C{Restaurants found?}
+    C -- No --> D[Notify user and ask if they wish to modify search parameters]
+    D --> E{Modify search?}
+    E -- Yes --> B
+    E -- No --> F[Apologize to user]
+    F --> Z([End])
+    C -- Yes --> G[Inform user and present list of options with details]
+    G --> H{User satisfied?}
+    H -- No --> I[Inform additional recommendations are available and ask if they want to see more options]
+    I --> J{Want more options?}
+    J -- Yes --> B
+    J -- No --> F
+    H -- Yes --> K[Provide chosen restaurant's location and encourage visit]
+    K --> Z
+```"
+81d5e5b96359fb12af8e91de032589bd,"```mermaid
+flowchart TD
+    A[Start: Check Order Status] --> B[Retrieve Brief Order Information via lookOrders]
+    B --> C{Account Normal?}
+    C -- No --> D[Ask Customer to Provide Correct Account Information]
+    D --> B
+    C -- Yes --> E[Inform Customer of Basic Order Details]
+    E --> F{Customer Wishes to Proceed with Specific Actions?}
+    F -- No --> G[End with Farewell]
+    F -- Yes --> H[Inquire Which Order to Act On and Check Its Current Status]
+    H --> I{Goods Received?}
+    I -- Yes --> J{Customer Intends to Return Product?}
+    J -- No --> K[Explain Only Received Orders Are Eligible for Return]
+    K --> L{Customer Wants to Operate on Another Order?}
+    J -- Yes --> M[Notify Customer of Operation Result]
+    M --> L
+    I -- No --> N[Offer Options: Check Order Details, Cancel, Expedite, or Change Delivery Address]
+    N --> O{Action Selected}
+    O -- Check Order Details --> P[Use viewDetails to Provide Detailed Order Information]
+    P --> Q[Inform Customer of Outcome]
+    O -- Specific Operation --> R[Invoke orderOperate]
+    R --> Q
+    Q --> L
+    L -- Yes --> H
+    L -- No --> G
+```"
+f4105008811c1db023955dad653e7377,"```mermaid
+flowchart TD
+    A[Customer looks for products] --> B[Agent asks about product preferences: type, brand, price range, and other needs]
+    B --> C[Agent searches for products that fit criteria]
+    C --> D{Suitable products found?}
+    D -- No --> E[Customer informed and asked if they wish to adjust requirements]
+    E --> F{Customer wishes to adjust requirements?}
+    F -- No --> G[Agent apologizes for inability to meet needs]
+    F -- Yes --> B
+    D -- Yes --> H[Agent shows product to customer and inquires if satisfied]
+    H --> I{Customer satisfied?}
+    I -- No --> J[Agent suggests considering other items, offering variety of products]
+    J --> B
+    I -- Yes --> K{Customer willing to purchase?}
+    K -- Yes --> L[Product added to shopping cart]
+    L --> M[Addition confirmed]
+    K -- No --> N[Agent asks for reasons for decision to gather feedback]
+```"
+606cf56e3c29f77d228ed907faa67ab0,"```mermaid
+flowchart TD
+    A[Customer service representative initiates contact] --> B{Is the person Mr. Wang Zhenyan?}
+    B -- No --> C[Apologize for mistaken call and end conversation]
+    B -- Yes --> D[Ask if he has time to participate in a satisfaction survey]
+    D -- Yes --> E[Ask if he is satisfied with the service provided by Mr. Rice]
+    D -- No --> F[Ask when he might be available for a future call]
+    E -- Satisfied --> G[Thank for positive feedback and communicate Mr. Rice aims to maintain the level of service]
+    E -- Not satisfied --> H[Explain company will strive for improvement and offer an apology]
+    F -- Suitable time provided --> I[Note information for call-back at agreed time]
+    F -- Cannot or does not wish to provide a convenient time --> J[Politely end call with an apology]
+```"
+7dd5e98b20032672dc77553c848cd006,"```mermaid
+flowchart TD
+    A[Customer service team reaches out for promotion] --> B{Is caller Mr. Wang Zhenyan?}
+    B -- No --> C[Apologize for mistake and inform caller of wrong number]
+    B -- Yes --> D[Inform about promotion: 6% discount on all dishes]
+    D --> E{Does Mr. Wang have time to participate?}
+    E -- No --> F[Inform promotion period: next Monday to Sunday and invite again]
+    F --> G{Does Mr. Wang have time now?}
+    G -- No --> H[Apologize]
+    G -- Yes --> I[Discuss making an appointment to avoid queues]
+    E -- Yes --> I
+    I --> J{Does Mr. Wang want to make an appointment?}
+    J -- No --> K[Inform he can still participate but might have to queue up]
+    J -- Yes --> L{When does he want to make appointment?}
+    L -- Later --> M[Advise to contact by following Monday]
+    L -- Immediately --> N[Attempt to book through API using ID number and name]
+    N --> O{Booking successful?}
+    O -- Yes --> P[Confirm appointment with Mr. Wang]
+    O -- No --> Q[Ask for details again to retry]
+    Q --> N
+```"
+74d0c94de156081bd084a23a6ba76ac8,"```mermaid
+flowchart TD
+    A[Take reservation for moving service] --> B{Is the move within the same city?}
+    B -- Yes --> C[Ask customer to provide moving information: origin and destination]
+    C --> D[Verify moving fee]
+    D --> E[Inform customer of fee and ask if acceptable]
+    B -- No --> F[Inform customer only same-city moves are provided]
+    F --> G{Does customer wish to change request to fit same-city service?}
+    G -- No --> H[Say goodbye and end interaction]
+    G -- Yes --> I
+    E -- Acceptable --> I
+    I[Inquire if desired moving time is acceptable] --> J{Is moving time feasible?}
+    J -- Yes --> K[Inform customer moving service will be scheduled for that time]
+    J -- No --> L[Ask customer to choose another time due to initial choice being outside working hours]
+```"
+687179bc00f48b8ba83077ef1fca7f99,"```mermaid
+flowchart TD
+    A[Start] --> B[Ask for employee name and work number]
+    B --> C[getEmployeeStatus(employee_name, employee_num)]
+    C --> D{Identity matches?}
+    D -- No --> E[Apologize to user]
+    E --> Z[End]
+    D -- Yes --> F[Inform employee about print request outcome and next steps]
+    F --> G[getPrintingResults]
+    G --> H{Print application successful?}
+    H -- No --> I[Notify reason for failure:<br/>non-compliance with document specifications<br/>or insufficient application information]
+    I --> J[Advise to contact printing in-charge<br/>before reapplying]
+    J --> Z
+    H -- Yes --> K[Offer options:<br/>pick up or deliver to workstation]
+    K --> L{User choice}
+    L -- Pick up --> M[Inform document location and pickup number]
+    M --> Z
+    L -- Delivery --> N[Ask for workstation location<br/>to schedule delivery]
+    N --> O[Delivery will not occur<br/>if no one is present at workstation]
+    O --> Z
+```"
+abf46cbff88ca635e3f30dde2a08543a,"```mermaid
+flowchart TD
+    A[Request for workstation change initiated] --> B[Retrieve user information and check identification code]
+    B --> C{Identity verified correctly?}
+    C -- No --> D[Inform user request cannot be processed due to misidentification]
+    D --> E[End]
+    C -- Yes --> F{User has already decided on a workstation?}
+    F -- No --> G[Provide list of available workstations]
+    G --> H{User decides to proceed with change?}
+    H -- No --> I[Inform user process has concluded without a change]
+    I --> E
+    H -- Yes --> J[Guide user to select a new workstation]
+    J --> K[Verify availability of chosen workstation]
+    F -- Yes --> K
+    K --> L{Workstation available?}
+    L -- No --> M[Prompt user to make a new selection]
+    M --> G
+    L -- Yes --> N[Fill out application form to finalize change]
+    N --> O{Application successful?}
+    O -- Yes --> P[Inform user change will happen the next day]
+    P --> E
+    O -- No --> Q[Notify user about failure]
+    Q --> E
+```"
+86c1122bd1e55de7423783c263c7b363,"```mermaid
+flowchart TD
+    A[Start: Employee requests document print] --> B[Verify identity via getEmployeeStatus<br/>using employee_name and employee_num]
+    B --> C{Identity matches?}
+    C -- No --> D[Apologize for incorrect identity]
+    D --> End[End]
+    C -- Yes --> E[Obtain file print results via getPrintResults]
+    E --> F{Print application successful?}
+    F -- No --> G[Inform user of reasons:<br/>document not meeting specifications<br/>or file size too large]
+    G --> H[Encourage user to contact document printing manager<br/>for clarification and reapply if necessary]
+    H --> End
+    F -- Yes --> I[Confirm number of document pages with user<br/>without revealing correct number]
+    I --> J[Ask user: personal pickup or delivery by staff?]
+    J -- Personal pickup --> K[Provide location and pick-up number]
+    K --> End
+    J -- Delivery by staff --> L[Collect user's workstation location]
+    L --> M[Advise user to await document delivery at desk]
+    M --> N{Someone at workstation at delivery time?}
+    N -- Yes --> End
+    N -- No --> O[Document will not be delivered]
+    O --> End
+```"
+68dbd596be79ff8d2d1f8fceb5a86dc1,"```mermaid
+flowchart TD
+    A[Digital assistant initiates conversation about location of files for printing] --> B{User has uploaded required documents to company system?}
+    B -- No --> C[Assistant instructs user to upload files and inform team after obtaining file ID for audit purposes]
+    C --> B
+    B -- Yes --> D[Confirm number of copies and specific requirements, such as color printing]
+    D --> E{Specific requirements provided?}
+    E -- Yes --> F[Use user specifications]
+    E -- No --> G[Default to one black and white copy]
+    F --> H[Schedule printing job based on user specifications]
+    G --> H
+    H --> I{Operation successful?}
+    I -- Yes --> J[Inform user documents will be reviewed before printing]
+    I -- No --> K[Advise user to check documents and re-upload after making necessary adjustments]
+    K --> B
+```"
+36bbdec650c9caea68ef82e285e5a8d6,"```mermaid
+flowchart TD
+    A[Start] --> B[Ask user for Flight ID]
+    B --> C{Flight available?}
+    C -- No --> D[Inform user flight is unavailable]
+    D --> E{User wants to book a different flight?}
+    E -- Yes --> B
+    E -- No --> H[Welcome user to contact for future needs]
+    C -- Yes --> F[Request user's ID number and name]
+    F --> G{Reservation successful?}
+    G -- Yes --> I[Inform user of successful reservation and share booking details]
+    I --> J{User wants to make another booking?}
+    G -- No --> K[Inform user reservation failed]
+    K --> L{User wants to book again?}
+    J -- Yes --> B
+    L -- Yes --> B
+    J -- No --> H
+    L -- No --> H
+    H --> M[End]
+```"
+6b4e865c5783663951b267a30f14606b,"```mermaid
+flowchart TD
+    A[Person reaches out to apartment manager] --> B{Has person already found a flat that meets their requirements?}
+    B -- No --> C[Search for an apartment and schedule a viewing]
+    B -- Yes --> D[Verify room information by calling function to retrieve and validate room details]
+    D --> E{Is room code valid and not empty?}
+    E -- No / Not the desired one --> C
+    E -- Yes / Room number confirmed --> F[Confirm available viewing times by calling function]
+    F --> G{Are viewing times available?}
+    G -- No --> H[Ask to reschedule, consider other apartments, or wait to view at a later time]
+    H --> I{Opt to wait?}
+    I -- Yes --> J[Call upon arrival]
+    G -- Yes --> K[Ask person to provide convenient viewing time and phone number]
+    K --> L[Viewing scheduled at convenient time]
+    L --> M[Person arrives at community gate on time, salesman waiting]
+    M --> N[Contact salesman directly via provided phone contact if necessary]
+```"
+8c77c6567bf50d5a9ad77c269574f6bd,"```mermaid
+flowchart TD
+    A[Start] --> B[Search for apartments based on specific needs: number of bedrooms, price, floor preference, elevator needed, and other requirements]
+    B --> C{Matching apartments available?}
+    C -- No --> D[Inform user and ask if willing to adjust criteria]
+    D --> E{User agrees to adjust?}
+    E -- Yes --> B
+    E -- No --> F[Apologize for inability to find a suitable apartment]
+    F --> Z[End]
+    C -- Yes --> G[Share apartment details with user]
+    G --> H{User satisfied?}
+    H -- No --> I{User chooses to see apartment in person or inquire about other apartments?}
+    I -- Yes --> J[Proceed with chosen option]
+    I -- No --> K[Apologize to user]
+    K --> Z
+    J --> Z
+    H -- Yes --> L{User wants to rent immediately or see it first?}
+    L -- Rent immediately --> M{Rental successful?}
+    M -- No --> N[Suggest making a deposit due to possible reasons like unpaid deposit or unsigned agreement]
+    N --> Z
+    M -- Yes --> Z
+    L -- See it first --> O[Confirm arrangements for viewing]
+    O --> Z
+```"
+9520a87b7f1fc3525d902673084627e2,"```mermaid
+flowchart TD
+    A[Receive inquiry about apartment fee bill] --> B[Ask for phone number and verify information]
+    B --> C{Identity confirmed?}
+    C -- No --> D{Want to provide a different phone number?}
+    D -- Yes --> B2[Confirm identity with new phone number]
+    B2 --> C2{Identity confirmed on second attempt?}
+    C2 -- No --> E[Notify user inquiry cannot proceed further]
+    C2 -- Yes --> F[Ask for date to check bill]
+    D -- No --> E
+    C -- Yes --> F
+    F --> G[Search for billing information for requested date]
+    G --> H{Billing information found?}
+    H -- Yes --> I[Notify user about bill details]
+    H -- No --> J[Inform user billing information not found]
+    J --> K{Want to check bill for a different date?}
+    K -- Yes --> F
+    K -- No --> D
+```"
+9fb1cc1fa6dfed4438bbea7b51622701,"```mermaid
+flowchart TD
+    A[Resident decides to make a payment] --> B[Manager asks for phone number]
+    B --> C[Consult identityChecks system]
+    C --> D{Identity confirmed as apartment resident?}
+    D -- No --> E[Manager informs resident of outcome]
+    E --> F{Resident provides phone number again?}
+    F -- Yes --> B
+    F -- No --> G[Manager politely ends conversation: services exclusive to apartment residents]
+    D -- Yes --> H[Manager asks: pay immediately or later?]
+    H -- Immediately --> I[Resident pays through Gulfstream Apartments' public account]
+    I --> J[Manager uses paymentFees to verify payment]
+    J --> K{Payment made in full?}
+    K -- No --> L[Manager notifies resident of remaining amount and encourages prompt payment]
+    K -- Yes --> M[Manager acknowledges full payment and says goodbye]
+    H -- Later --> N[Manager advises resident to pay as soon as possible]
+```"
+f35750476123b4508a927b2c1dcc40b5,"```mermaid
+flowchart TD
+    A[Customer contacts customer service to inquire about express shipment] --> B[Representative asks for order number to conduct a search]
+    B --> C{Order found?}
+    C -- No --> D[Inform customer of possibility of incorrect order number]
+    D --> E[Ask customer to provide order number again]
+    E --> B
+    C -- Yes --> F[Notify customer of successful finding of order information]
+    F --> G[Provide order information table and delivery status]
+    G --> H{Item delivered?}
+    H -- No --> I[Customer chooses: urge logistics for faster delivery OR inquire about current location]
+    H -- Yes --> J{Customer has received it?}
+    J -- No --> K[Suggest checking at nearby Cainiao Station]
+    J -- Yes --> L{Customer satisfied with express service?}
+    L -- No --> M[Assure better service in the future]
+    L -- Yes --> N[Thank customer for positive feedback]
+```"
+613133eb5730d01679749496b23e06c3,"```mermaid
+flowchart TD
+    A[Person leaves early or arrives late] --> B{Is the person aware of early departure / late arrival?}
+    B -- No --> C{Did the person forget to clock in?}
+    C -- Remembered to clock in but no record --> D[Suggest mistake in clock-in process<br/>Remind to follow proper procedure next time]
+    C -- Did not clock in --> E[Ask person to explain reason for tardiness / early departure]
+    E --> F{Reason?}
+    F -- Facial recognition failure --> G[Collect and verify person's facial information]
+    F -- Forgot to clock in --> H{How many times within the month?}
+    H -- Less than three times --> I[Gently remind not to be late again]
+    H -- Exceeds three times --> J[Inform person excess tardiness has been recorded by system]
+    F -- Other reasons --> K[Ask person to provide explanation for lack of check-in]
+```"
+cebd309ce94464a38811e1cd9fbd001a,"```mermaid
+flowchart TD
+    A[Start] --> B[Confirm user's identity through getUserInfo]
+    B --> C{Identity confirmed?}
+    C -- No --> D[Service denied]
+    D --> E[End]
+    C -- Yes --> F{Shift transfer request within three days or beyond?}
+    F -- Within three days --> G{Successor of same level found?}
+    F -- Beyond three days --> H[Written application to supervisor required]
+    H --> E
+    G -- Yes --> I[Collect shift information for transfer process]
+    I --> E
+    G -- No --> J{Need help finding successor or continue search independently?}
+    J -- Continue independently --> K[User finds successor independently]
+    K --> E
+    J -- Need help --> L[Provide potential exchangeable employee information]
+    L --> M{Exchangeable employee information exists?}
+    M -- Yes --> N[Encourage user to make contact themselves]
+    N --> E
+    M -- No --> O{User wishes to upload request for visibility?}
+    O -- Yes --> P[Request is processed - advise patience]
+    P --> E
+    O -- No --> Q[Apologize for dissatisfaction with service]
+    Q --> E
+```"
+9cd68d8de12c9ab190665469e24f4970,"```mermaid
+flowchart TD
+    A[User starts to make an appointment with a digital doctor] --> B{User knows which doctor, appointment time, and doctor availability?}
+    B -->|No| C{User knows desired doctor and appointment time?}
+    C -->|Yes| D[Call JudgeDoctorSTime to check doctor's schedule]
+    D --> E{Doctor available at desired time?}
+    E -->|Yes| F[Notify user doctor is available]
+    F --> G{User wants to proceed with booking or look for another doctor?}
+    G -->|Proceed with booking| H[Call appointmentRegister to finalize appointment]
+    G -->|Look for another doctor| C
+    E -->|No| I[Instruct user to choose a different doctor]
+    I --> C
+    C -->|No - no preferred doctor| J[Call findDoctor to find available doctors in required department at scheduled time]
+    J --> K[Provide information about available doctors to user]
+    K --> C
+    B -->|Yes| H
+    H --> L{Appointment successful?}
+    L -->|Yes| M[Advise user to arrive at hospital 15 minutes early to pay registration fee]
+    L -->|No| N[Briefly explain reasons for failure based on returned data]
+```"
+b60820d90666c8c82fe4ce55085d04b8,"```mermaid
+flowchart TD
+    A([Start]) --> B[Inquire about diagnosis and gather user information to check medical progress]
+    B --> C{Diagnosis made by consulting the system?}
+    C -- No --> D[Inform user to wait]
+    D --> E[Possibly contact the doctor for another appointment if diagnosis is delayed]
+    C -- Yes --> F[Notify user diagnosis has been issued]
+    F --> G{What is needed?}
+    G -- Medication --> H[Provide medication details]
+    H --> I{Quick purchase using bound account?}
+    I -- Yes --> J[Quick purchase using bound account]
+    I -- No --> K[Pay at the hospital and pick up the medicine]
+    G -- Hospitalization --> L[Instruct user to visit the department's front desk for further information]
+    G -- No treatment --> M[Reassure user]
+    M --> N[Advise to seek a second opinion or psychological consultation if they have doubts]
+```"
+5ae77dccb1832e404a6585078a16f46a,"```mermaid
+flowchart TD
+    A[Ask for user identification and bank card account details] --> B[Query bank account]
+    B --> C{Account confirmed to exist?}
+    C -- No --> D[Prompt user to re-enter information or end session]
+    D --> A
+    D --> E[End session]
+    C -- Yes --> F[Inform user of bank balance]
+    F --> G{Questions regarding last five transactions?}
+    G -- Yes --> H[Provide transaction details]
+    H --> I{No further questions?}
+    G -- No --> I
+    I -- Yes --> J{Needs additional services?}
+    J -- No --> E
+    J -- Yes --> K{Choose service}
+    K -- Apply for new bank card --> L[Online process: Log into mobile banking app]
+    L --> M[Fill out application form]
+    M --> N[Submit for processing]
+    N --> O{Application successful?}
+    O -- Yes --> P[Inform user new bank card will be mailed]
+    O -- No --> Q[Advise user to verify information and try again]
+    Q --> L
+    P --> E
+    K -- Transfer bank card account --> R[Provide instructions to change password through bank's mobile app]
+    R --> E
+```"
+3716fac43c136f4b29aadedb76fa67bf,"```mermaid
+flowchart TD
+    A[Determine withdrawal amount] --> B{Amount <= 20,000 RMB?}
+    B -- Yes --> C[Withdraw directly from ATM without appointment]
+    B -- No --> D[Appointment required]
+    C --> E[Find ATM using map software or live customer service]
+    E --> F[ATM available at every outlet, 24 hours, if money available]
+    F --> G[Max 5,000 RMB per transaction, max 4 transactions per day]
+    D --> H[Verify identity]
+    H --> I[Inform bank of intention to withdraw large amount]
+    I --> J{Intention approved?}
+    J -- Yes --> K[Confirm reservation details]
+    K --> L[Withdraw reserved amount on specified day with bank and ID card]
+    J -- No --> M[Receive notification of failure with reasons, often insufficient balance]
+    M --> N[Visit bank outlet for further assistance]
+```"
+060dcea067a77e54eb6de88161b30aca,"```mermaid
+flowchart TD
+    A[User initiates a currency exchange] --> B{User prefers to first learn about the exchange rate or proceed directly with the currency conversion?}
+    B -- Learn exchange rate --> C[System calls acquisitionRate function]
+    C --> D[System informs user of the current exchange rate as per returned data from exchange_rate_table]
+    B -- Proceed directly --> E[System executes exchangeMoney function]
+    E --> F{Check success based on exchange_result}
+    F -- Successful --> G[Advise user to verify receipt of exchanged currency in their account]
+    F -- Not successful --> H[System determines reason for failure]
+    H --> I{Reason for failure?}
+    I -- No remaining exchange times for the year --> J[Inform user annual limit for Express Redemption times is exhausted and they need to visit a counter of the People's Bank of China]
+    I -- Exceeding the foreign exchange limit --> K[Advise user they have exceeded the foreign exchange control limit and must apply at the bank's counter]
+    I -- Insufficient account balance --> L[Notify user account balance is insufficient for the transaction]
+```"
+bd9836506bc3db57cf9422f1305ceeea,"```mermaid
+flowchart TD
+    A[Start] --> B[Offer choice: Check weather or Activate weather reminders]
+    B -->|Activate weather reminders| C[Inform about morning and evening reminders and alerts for unusual weather changes]
+    C --> D[Explain unusual weather alerts: imminent shifts in rainfall and air quality]
+    D --> E[Explain morning and evening reminders: daily updates at 7:00 and 19:00 for current or next day's weather]
+    E --> Z[End]
+
+    B -->|Check weather| F[Ask for location and date]
+    F --> G[Retrieve weather forecast]
+
+    G -->|Weather data available| H[Notify user data is available and show forecast]
+    H --> I{Need information for another location or date?}
+    I -->|Yes| F
+    I -->|No| J[Say farewell]
+    J --> Z
+
+    G -->|Weather data not found| K[Inform user data cannot be found]
+    K --> L{Continue searching?}
+    L -->|Yes| G
+    L -->|No| J
+```"
+1f6224ddb583e2b5268b3a9ad2aaf80f,"```mermaid
+flowchart TD
+    A[User requests travel guidance] --> B[Ask for travel information:<br/>mode of travel, departure and arrival points, dates]
+    B --> C{Is a suitable vehicle available?}
+    C -- No --> D[Inform user vehicle is not available<br/>and ask to reselect information]
+    D --> E{User reselects information?}
+    E -- Yes --> B
+    E -- No --> F[System apologizes for not providing a suitable ride]
+    C -- Yes --> G[Provide ride details<br/>and ask if user is satisfied]
+    G -- Reselect information --> B
+    G -- Think more --> H[User decides to think more about their choice]
+    H --> G
+    G -- Not satisfied --> I{User reselects information?}
+    I -- Yes --> B
+    I -- No --> F
+    G -- Proceed to purchase --> J[Direct user to payment link]
+    J --> K{Is payment completed?}
+    K -- No --> L[Prompt user to try payment again]
+    L --> J
+    K -- Yes --> M[End]
+```"

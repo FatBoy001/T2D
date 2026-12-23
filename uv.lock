@@ -2285,7 +2285,7 @@ wheels = [
 [[package]]
 name = "t2d"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "crystalbleu" },
     { name = "huggingface-hub" },

@@ -1,128 +1,268 @@
+"""Run Muse Glimmer (local vLLM) or OmniDiagram on FlowBench JSONL / CSV.
+
+Example: .venv/bin/python -m app.main --limit 1
+"""
+
 import argparse
+import atexit
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from contextlib import ExitStack
 import csv
+import json
 import logging
-from itertools import islice
+import multiprocessing
 from pathlib import Path
-from subprocess import TimeoutExpired
-from time import perf_counter
+import sys
 
-from pyarrow.parquet import ParquetFile
-from transformers.generation.streamers import BaseStreamer
-
-from app.debug.logger import setup_logger
-from app.omnidiagram.config import OmniDiagramConfig
-from app.omnidiagram.evaluate import Evaluate
-from app.omnidiagram.model import OmniDiagram
+# Also support running `python app/main.py` from the repository root.
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
 
 logger = logging.getLogger(__name__)
+_worker_model = None
 
 
+def init_worker(device, model_id):
+    """Each spawned process owns one model on one GPU."""
+    global _worker_model
+    import torch
+    from app.omnidiagram.config import OmniDiagramConfig
+    from app.omnidiagram.model import OmniDiagram
 
-APP_DIR = Path(__file__).resolve().parent
-DATASET_PATH = (
-    APP_DIR / "dataset" / "omnidataset" / "data" / "test_zh-tw"
-    / "text_to_code_dataset_mmd_cleaned.parquet"
-)
-DEFAULT_OUTPUT_PATH = APP_DIR.parent / "results.csv"
-CSV_FIELDS = ["row_number", "model_output", "blue", "render_success"]
-
-
-class GenerationProgress(BaseStreamer):
-    def __init__(self, row_number: int, total_rows: int, max_new_tokens: int) -> None:
-        self.row_number = row_number
-        self.total_rows = total_rows
-        self.max_new_tokens = max_new_tokens
-        # The first streamer update contains the prompt.
-        self.generated_tokens = -1
-
-    def put(self, value) -> None:
-        self.generated_tokens += 1
-        if self.generated_tokens and self.generated_tokens % 128 == 0:
-            logger.info(
-                "Row %d/%d | generated %d/%d tokens",
-                self.row_number, self.total_rows, self.generated_tokens, self.max_new_tokens,
-            )
-
-    def end(self) -> None:
-        if self.generated_tokens >= self.max_new_tokens:
-            logger.warning("Row %d/%d | reached the generation token limit",
-                           self.row_number, self.total_rows)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(processName)s %(levelname)s %(message)s")
+    torch.set_num_threads(1)
+    config = OmniDiagramConfig(device=device)
+    if model_id:
+        config.model_id = model_id
+    _worker_model = OmniDiagram(config)
+    _worker_model.load()
+    atexit.register(_worker_model.close)
 
 
-def completed_row_count(output_path: Path) -> int:
-    with output_path.open(encoding="utf-8-sig", newline="") as output:
-        reader = csv.reader(output, strict=True)
-        if next(reader, None) != CSV_FIELDS:
-            raise ValueError(f"Unexpected CSV header in {output_path}")
-        count = 0
-        for count, row in enumerate(reader, start=1):
-            if len(row) != len(CSV_FIELDS) or row[0] != str(count):
-                raise ValueError(f"Invalid result for row {count} in {output_path}")
-        return count
+def generate_row(row, max_new_tokens):
+    logger.info("device=%s | index=%s", _worker_model.config.device, row["index"])
+    result = _worker_model.generate(row["user"], max_new_tokens=max_new_tokens)
+    return {"index": row["index"], "model_output": result}
 
 
-def evaluate_dataset(dataset_path: Path, output_path: Path, *, resume: bool = False) -> None:
-    with ParquetFile(dataset_path) as dataset:
-        total_rows = dataset.metadata.num_rows
-        resuming = resume and output_path.exists()
-        completed = completed_row_count(output_path) if resuming else 0
-        if completed > total_rows:
-            raise ValueError(f"{output_path} contains more rows than {dataset_path}")
-        if not resuming:
-            with output_path.open("w", encoding="utf-8-sig", newline="") as output:
-                csv.writer(output).writerow(CSV_FIELDS)
-        if completed == total_rows:
-            logger.info("All %d results are in %s", total_rows, output_path)
-            return
-        if completed:
-            logger.info("Resuming at row %d/%d", completed + 1, total_rows)
+def parallel_results(rows, devices, model_id, max_new_tokens):
+    """Keep one request per GPU in flight, yielding in completion order."""
+    remaining = iter(rows)
+    with ExitStack() as stack:
+        pending = {}
+        for device in devices[:len(rows)]:
+            executor = stack.enter_context(ProcessPoolExecutor(
+                max_workers=1,
+                mp_context=multiprocessing.get_context("spawn"),
+                initializer=init_worker,
+                initargs=(device, model_id),
+            ))
+            future = executor.submit(generate_row, next(remaining), max_new_tokens)
+            pending[future] = executor
+        while pending:
+            done, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for future in done:
+                executor = pending.pop(future)
+                yield future.result()
+                row = next(remaining, None)
+                if row is not None:
+                    pending[executor.submit(generate_row, row, max_new_tokens)] = executor
 
-        batches = dataset.iter_batches(columns=["messages"])
-        rows = (row for batch in batches for row in batch.to_pylist())
-        remaining_rows = islice(rows, completed, None)
-        config = OmniDiagramConfig()
-        with OmniDiagram(config) as model:
-            for row_number, row in enumerate(remaining_rows, start=completed + 1):
-                messages = {message["from"]: message["value"] for message in row["messages"]}
-                logger.info(
-                    "Row %d/%d | generating (up to %d tokens)",
-                    row_number, total_rows, config.max_new_tokens,
-                )
-                started_at = perf_counter()
-                result = model.generate(
-                    messages["user"],
-                    max_new_tokens=config.max_new_tokens,
-                    streamer=GenerationProgress(row_number, total_rows, config.max_new_tokens),
-                )
-                logger.info(
-                    "Row %d/%d | generation finished in %.1fs, scoring BLEU",
-                    row_number, total_rows, perf_counter() - started_at,
-                )
-                bleu = Evaluate.bleu_evaluate(result, messages["assistant"])
-                logger.info("Row %d/%d | rendering Mermaid", row_number, total_rows)
+
+def positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
+
+
+def load_rows(path: Path, limit: int | None = None, *, structured: bool = False) -> list[dict[str, str]]:
+    """Normalize FlowBench JSONL or legacy index/user CSV for inference."""
+    rows = []
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        if path.suffix.lower() == ".jsonl":
+            for line_number, line in enumerate(source, start=1):
+                if not line.strip():
+                    continue
                 try:
-                    render_success = Evaluate.mmd_evaluate(result)
-                except TimeoutExpired:
-                    logger.warning("Mermaid render timed out for row %d", row_number)
-                    render_success = False
-
-                with output_path.open("a", encoding="utf-8", newline="") as output:
-                    csv.writer(output).writerow((row_number, result, bleu, str(render_success).lower()))
-                logger.info(
-                    "Row %d/%d | BLEU: %.4f | render: %s",
-                    row_number, total_rows, bleu, render_success,
-                )
-
-    logger.info("Saved %d results to %s", total_rows, output_path)
+                    record = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(f"Invalid JSON at line {line_number}: {exc.msg}") from exc
+                if not isinstance(record, dict) or any(
+                    not isinstance(record.get(key), str) or not record[key].strip()
+                    for key in ("id", "text")
+                ):
+                    raise ValueError(f"JSONL line {line_number} must contain non-empty id and text strings.")
+                rows.append({
+                    "index": record["id"],
+                    "user": record['text'] if structured else (
+                        f"{record['text']}\n\n"
+                        "Generate Mermaid flowchart code based on the description above. "
+                        "Use English labels and return only the Mermaid code."
+                    ),
+                })
+                if limit is not None and len(rows) >= limit:
+                    break
+        elif path.suffix.lower() == ".csv":
+            reader = csv.DictReader(source)
+            if not {"index", "user"}.issubset(reader.fieldnames or []):
+                raise ValueError("Input CSV must contain index and user columns.")
+            for row in reader:
+                if not row.get("index") or not (row.get("user") or "").strip():
+                    raise ValueError(f"Missing index or user at CSV record {len(rows) + 1}.")
+                rows.append({"index": row["index"], "user": row["user"]})
+                if limit is not None and len(rows) >= limit:
+                    break
+        else:
+            raise ValueError("Input must be a .jsonl or .csv file.")
+    if not rows:
+        raise ValueError("Input contains no data rows.")
+    return rows
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate OmniDiagram on the zh-TW test dataset.")
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_PATH, help="Output CSV path")
-    parser.add_argument("--resume", action="store_true", help="Append after the last saved row")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--input", type=Path,
+        default=ROOT / "dataset/rawdata/FlowBenchCleanData/Data.jsonl",
+        help="FlowBench JSONL (id/text) or legacy CSV (index/user).",
+    )
+    parser.add_argument(
+        "--output", type=Path, default=ROOT / "app/result/flowbench/output.csv",
+        help="Output CSV (use --overwrite to replace an existing file).",
+    )
+    parser.add_argument("--overwrite", action="store_true", help="Replace an existing output CSV.")
+    parser.add_argument("--limit", type=positive_int, help="Run only the first N rows.")
+    parser.add_argument("--backend", choices=("museglimmer", "omnidiagram"), default="museglimmer")
+    parser.add_argument("--tensor-parallel-size", type=positive_int, default=1, help="Muse Glimmer: split the model across N visible GPUs.")
+    parser.add_argument("--max-model-len", type=positive_int, default=16384)
+    parser.add_argument("--gpu-memory-utilization", type=float, default=0.9)
+    parser.add_argument("--tokenizer", help="Muse Glimmer tokenizer ID or local path.")
+    parser.add_argument("--hf-config-path", help="Muse Glimmer model config ID or local path.")
+    parser.add_argument("--gguf-filename", help="GGUF filename when downloading from a repository.")
+    parser.add_argument("--enforce-eager", action="store_true", help="Disable vLLM CUDA graph capture.")
+    device_group = parser.add_mutually_exclusive_group()
+    device_group.add_argument("--device", help="Device, e.g. xpu, cuda:0, or cpu; default: auto.")
+    device_group.add_argument("--devices", nargs="+", help="Parallel GPUs, e.g. cuda:2 cuda:3 cuda:4 cuda:5. CSV rows are written in completion order.")
+    parser.add_argument("--model-id", help="Hugging Face model ID or local model/GGUF path.")
+    parser.add_argument("--max-new-tokens", type=positive_int, help="Default: 4096 for Muse Glimmer, 2048 for OmniDiagram.")
     args = parser.parse_args()
-    setup_logger()
-    evaluate_dataset(DATASET_PATH, args.output, resume=args.resume)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if args.max_new_tokens is None:
+        args.max_new_tokens = 8192 if args.backend == "museglimmer" else 2048
+    if args.backend == "museglimmer" and args.devices:
+        parser.error("For Muse Glimmer use CUDA_VISIBLE_DEVICES and --tensor-parallel-size; --devices runs separate OmniDiagram instances.")
+
+    if args.output.resolve() == args.input.resolve() or (
+        args.output.exists() and args.input.exists() and args.output.samefile(args.input)
+    ):
+        parser.error("Input and output must be different files.")
+    if args.output.exists() and not args.overwrite:
+        parser.error(f"Output already exists: {args.output}; use --overwrite or choose another --output.")
+
+    try:
+        rows = load_rows(args.input, args.limit, structured=args.backend == "museglimmer")
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+
+    if args.backend == "museglimmer":
+        from app.museglimmer import MuseGlimmer, MuseGlimmerConfig, json_to_mermaid
+
+        try:
+            config = MuseGlimmerConfig(
+                device=args.device or "cuda",
+                tensor_parallel_size=args.tensor_parallel_size,
+                max_model_len=args.max_model_len,
+                max_new_tokens=args.max_new_tokens,
+                gpu_memory_utilization=args.gpu_memory_utilization,
+                tokenizer=args.tokenizer,
+                hf_config_path=args.hf_config_path,
+                enforce_eager=args.enforce_eager,
+            )
+        except ValueError as exc:
+            parser.error(str(exc))
+        if args.gguf_filename:
+            config.gguf_filename = args.gguf_filename
+        if args.model_id:
+            config.model_id = args.model_id
+        with MuseGlimmer(config) as model:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            with args.output.open("w" if args.overwrite else "x", encoding="utf-8-sig", newline="") as destination:
+                writer = csv.DictWriter(destination, fieldnames=["index", "model_output", "structured_output"])
+                writer.writeheader()
+                destination.flush()
+                for position, row in enumerate(rows, start=1):
+                    logger.info("[%d/%d] index=%s", position, len(rows), row["index"])
+                    try:
+                        data = model.generate(row["user"], max_new_tokens=args.max_new_tokens)
+                        mermaid = json_to_mermaid(data)
+                    except (RuntimeError, ValueError) as exc:
+                        raise RuntimeError(f"Generation failed for index={row['index']}: {exc}") from exc
+                    writer.writerow({
+                        "index": row["index"],
+                        "model_output": mermaid,
+                        "structured_output": json.dumps(data, ensure_ascii=False),
+                    })
+                    destination.flush()
+        logger.info("Saved %d rows to %s", len(rows), args.output)
+        return
+
+    import torch
+    from app.omnidiagram.config import OmniDiagramConfig
+    from app.omnidiagram.model import OmniDiagram
+
+    if args.devices:
+        devices = []
+        for name in args.devices:
+            try:
+                selected = torch.device(name)
+            except (RuntimeError, ValueError):
+                parser.error(f"Invalid GPU device: {name}")
+            if selected.type not in ("cuda", "xpu") or selected.index is None:
+                parser.error("--devices requires explicit GPU indexes, e.g. cuda:2 cuda:3.")
+            if selected.index >= getattr(torch, selected.type).device_count():
+                parser.error(f"GPU is unavailable: {name}")
+            devices.append(str(selected))
+        if len(devices) != len(set(devices)):
+            parser.error("--devices must not contain duplicate GPUs.")
+        logger.info("Parallel devices: %s | rows: %d", devices, len(rows))
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open("w" if args.overwrite else "x", encoding="utf-8-sig", newline="") as destination:
+            writer = csv.DictWriter(destination, fieldnames=["index", "model_output"])
+            writer.writeheader()
+            destination.flush()
+            for position, result in enumerate(parallel_results(rows, devices, args.model_id, args.max_new_tokens), start=1):
+                writer.writerow(result)
+                destination.flush()
+                logger.info("[%d/%d] Saved index=%s", position, len(rows), result["index"])
+        logger.info("Saved %d rows to %s", len(rows), args.output)
+        return
+
+    device = args.device or (
+        "xpu" if torch.xpu.is_available()
+        else "cuda" if torch.cuda.is_available()
+        else "cpu"
+    )
+    config = OmniDiagramConfig(device=device)
+    if device.startswith("cpu"):
+        config.dtype = torch.float32
+    if args.model_id:
+        config.model_id = args.model_id
+    logger.info("Model: %s | device: %s | rows: %d", config.model_id, device, len(rows))
+
+    with OmniDiagram(config) as model:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open("w" if args.overwrite else "x", encoding="utf-8-sig", newline="") as destination:
+            writer = csv.DictWriter(destination, fieldnames=["index", "model_output"])
+            writer.writeheader()
+            destination.flush()
+            for position, row in enumerate(rows, start=1):
+                logger.info("[%d/%d] index=%s", position, len(rows), row["index"])
+                result = model.generate(row["user"], max_new_tokens=args.max_new_tokens)
+                writer.writerow({"index": row["index"], "model_output": result})
+                destination.flush()
+    logger.info("Saved %d rows to %s", len(rows), args.output)
 
 
 if __name__ == "__main__":
