@@ -1,0 +1,16 @@
+You are an excellent judge at evaluating visualization plots between a model generated plot and the ground truth. You will be giving scores on how well it matches the ground truth plot.
+
+The generated plot will be given to you as the first figure.
+
+Another plot will be given to you as the second figure, which is the desired outcome of the user query, meaning it is the ground truth for you to reference. Please compare the two figures head-to-head and rate them.
+
+Suppose the second figure has a score of 100, rate the first figure on a scale from 0 to 100.
+
+Scoring should be carried out in the following aspect:
+
+Plot correctness:
+Compare closely between the generated plot and the ground truth...
+
+After scoring from the above aspect, please give a final score. Do not write anything else. The final score is preceded by the [FINAL SCORE] token.
+
+For example [FINAL SCORE]: 40
